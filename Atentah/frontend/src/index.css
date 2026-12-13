@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Atentah — Design tokens (Minimalismo Aconchegante / Editorial Stationery)
+   Definidos como variáveis CSS e expostos ao Tailwind v4 via @theme,
+   gerando utilitários como bg-paper, text-ink, border-line, font-display.
+--------------------------------------------------------------------------- */
+@theme {
+  /* Superfícies e texto */
+  --color-paper: #f5f3ee; /* fundo principal */
+  --color-card: #faf9f6; /* superfície dos cartões */
+  --color-line: #e5e1d8; /* bordas e divisores */
+  --color-ink: #2c2a29; /* texto principal / botão primário */
+  --color-ink-soft: #7a756e; /* texto secundário */
+  --color-ink-inverse: #faf9f6; /* texto sobre botão primário */
+
+  /* Paleta de categorias — nível 1 (indicadores visuais) */
+  --color-cat-pink: #f47b9c;
+  --color-cat-coral: #f2855e;
+  --color-cat-amber: #f2ae49;
+  --color-cat-yellow: #f7d560;
+  --color-cat-leaf: #82d986;
+  --color-cat-mint: #5cd6b9;
+  --color-cat-sky: #6eb5f7;
+  --color-cat-lavender: #b48cf2;
+  --color-cat-olive: #a8c973;
+  --color-cat-gray: #bdbdbd;
+
+  /* Tipografia */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Raios */
+  --radius-card: 12px;
+  --radius-button: 8px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Indicador de foco visível e consistente (acessibilidade) */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* Respeita quem pediu menos movimento no sistema operacional */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   FullCalendar — adaptação à identidade visual do Atentah
+   (v6 injeta o CSS sozinho; aqui só sobrescrevemos as variáveis)
+--------------------------------------------------------------------------- */
+.atentah-calendar .fc {
+  --fc-border-color: var(--color-line);
+  --fc-page-bg-color: var(--color-card);
+  --fc-neutral-bg-color: var(--color-paper);
+  --fc-today-bg-color: #fbf4e6;
+  --fc-event-text-color: var(--color-ink);
+  --fc-button-bg-color: var(--color-ink);
+  --fc-button-border-color: var(--color-ink);
+  --fc-button-hover-bg-color: #1f1e1d;
+  --fc-button-active-bg-color: #1f1e1d;
+  --fc-button-text-color: var(--color-ink-inverse);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.atentah-calendar .fc .fc-toolbar-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  text-transform: capitalize;
+}
+
+.atentah-calendar .fc .fc-button {
+  border-radius: var(--radius-button);
+  box-shadow: none;
+  text-transform: capitalize;
+}
+
+/* Prazo de tarefa: borda tracejada, sem preenchimento */
+.atentah-calendar .fc .atentah-prazo {
+  border-style: dashed;
+  border-width: 1px;
+  font-weight: 500;
+}
+
+/* Título do evento pode ocupar duas linhas no mês (em vez de ser cortado) */
+.atentah-calendar .fc .fc-daygrid-event .fc-event-title {
+  white-space: normal;
+  overflow: visible;
+}
+
+/* Feriado: tom suave e itálico */
+.atentah-calendar .fc .atentah-feriado {
+  font-style: italic;
+}

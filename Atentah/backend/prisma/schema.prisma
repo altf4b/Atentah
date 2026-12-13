@@ -1,0 +1,242 @@
+// ---------------------------------------------------------------------------
+// Atentah — Schema Prisma (MySQL 8)
+// Fase 2: projetos, tarefas, etiquetas, checklist, eventos e feriados.
+// (Rotinas e Objetivos entram em uma fase posterior.)
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------- Enums -------------------------------------
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  NONE
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RecurrenceType {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+// ------------------------------- Usuários ----------------------------------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  settings UserSettings?
+  projects Project[]
+  tasks    Task[]
+  tags     Tag[]
+  events   Event[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id     Int @id @default(autoincrement())
+  userId Int @unique @map("user_id")
+
+  theme                String  @default("light") @db.VarChar(20)
+  pomodoroDuration     Int     @default(25) @map("pomodoro_duration")
+  shortBreakDuration   Int     @default(5) @map("short_break_duration")
+  longBreakDuration    Int     @default(15) @map("long_break_duration")
+  defaultSound         String  @default("white-noise") @map("default_sound") @db.VarChar(100)
+  volume               Decimal @default(0.50) @db.Decimal(3, 2)
+  notificationsEnabled Boolean @default(true) @map("notifications_enabled")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// ------------------------------- Projetos ----------------------------------
+
+model Project {
+  id     Int    @id @default(autoincrement())
+  userId Int    @map("user_id")
+  name   String @db.VarChar(100)
+  description String? @db.Text
+  // Chave da paleta (sky, mint, amber, coral, leaf, lavender, pink, yellow, olive, gray)
+  color  String @default("sky") @db.VarChar(20)
+  icon   String? @db.VarChar(40)
+  isArchived Boolean @default(false) @map("is_archived")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks  Task[]
+  events Event[]
+
+  @@index([userId, isArchived])
+  @@map("projects")
+}
+
+// ------------------------------- Tarefas -----------------------------------
+
+model Task {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  projectId Int? @map("project_id")
+
+  title       String  @db.VarChar(200)
+  description String? @db.Text
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(NONE)
+
+  // Datas puras (DATE): nunca convertidas para timestamp, evitando erro de fuso
+  startDate   DateTime? @map("start_date") @db.Date
+  dueDate     DateTime? @map("due_date") @db.Date
+  // Preenchido automaticamente ao entrar em DONE
+  completedAt DateTime? @map("completed_at")
+
+  orderIndex Int @default(0) @map("order_index")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Excluir o projeto NÃO apaga as tarefas: elas ficam "sem projeto"
+  project   Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  checklist TaskChecklistItem[]
+  tags      TaskTag[]
+
+  @@index([userId, status])
+  @@index([userId, dueDate])
+  @@index([projectId, status, orderIndex])
+  @@map("tasks")
+}
+
+model TaskChecklistItem {
+  id      Int    @id @default(autoincrement())
+  taskId  Int    @map("task_id")
+  title   String @db.VarChar(200)
+  completed Boolean @default(false)
+  orderIndex Int @default(0) @map("order_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, orderIndex])
+  @@map("task_checklist_items")
+}
+
+// ------------------------------- Etiquetas ---------------------------------
+
+model Tag {
+  id     Int    @id @default(autoincrement())
+  userId Int    @map("user_id")
+  name   String @db.VarChar(50)
+  color  String @default("gray") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks TaskTag[]
+  events EventTag[]
+
+  @@unique([userId, name])
+  @@map("tags")
+}
+
+model TaskTag {
+  taskId Int @map("task_id")
+  tagId  Int @map("tag_id")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+  @@map("task_tags")
+}
+
+// ------------------------------- Eventos -----------------------------------
+
+model Event {
+  id     Int  @id @default(autoincrement())
+  userId Int  @map("user_id")
+  projectId Int? @map("project_id")
+
+  title       String  @db.VarChar(200)
+  description String? @db.Text
+
+  startAt DateTime @map("start_at")
+  endAt   DateTime @map("end_at")
+  allDay  Boolean  @default(false) @map("all_day")
+
+  color String @default("sky") @db.VarChar(20)
+
+  // Recorrência simples (sem RFC 5545)
+  recurrenceType     RecurrenceType @default(NONE) @map("recurrence_type")
+  recurrenceInterval Int            @default(1) @map("recurrence_interval")
+  // Dias ISO 1..7 separados por vírgula (1 = segunda). Usado só em WEEKLY.
+  recurrenceDays     String?        @map("recurrence_days") @db.VarChar(20)
+  recurrenceUntil    DateTime?      @map("recurrence_until") @db.Date
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  tags    EventTag[]
+
+  @@index([userId, startAt])
+  @@map("events")
+}
+
+model EventTag {
+  eventId Int @map("event_id")
+  tagId   Int @map("tag_id")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, tagId])
+  @@map("event_tags")
+}
+
+// ------------------------------- Feriados ----------------------------------
+// Cache GLOBAL (sem dono) dos feriados da BrasilAPI.
+// Fica em tabela própria para nunca se misturar com eventos do usuário.
+
+model Holiday {
+  id         Int    @id @default(autoincrement())
+  externalId String @unique @map("external_id") @db.VarChar(120)
+  name       String @db.VarChar(150)
+  date       DateTime @db.Date
+  year       Int
+  type       String @default("national") @db.VarChar(30)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([year])
+  @@index([date])
+  @@map("holidays")
+}

@@ -1,0 +1,24 @@
+# Dependências
+node_modules/
+
+# Ambiente (NUNCA versionar)
+.env
+.env.local
+.env.production
+
+# Build
+dist/
+build/
+
+# Prisma
+backend/prisma/*.db
+
+# Logs e sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
