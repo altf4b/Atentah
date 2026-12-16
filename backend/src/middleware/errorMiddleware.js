@@ -3,11 +3,13 @@ export function notFound(req, res) {
 }
 
 export function errorHandler(err, req, res, next) {
-  console.error(err);
   const status = err.status || 500;
+  if (status >= 500) console.error(err);
+
+  const fallback = status < 500 ? "Requisição inválida." : "Erro interno do servidor.";
 
   res.status(status).json({
     success: false,
-    message: status < 500 ? "Requisição inválida." : "Erro interno do servidor.",
+    message: err.expose ? err.message : fallback,
   });
 }

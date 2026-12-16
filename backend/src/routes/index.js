@@ -1,8 +1,12 @@
 import { prisma } from "../config/database.js";
 import { Router } from "express";
+import authRoutes from "./authRoutes.js";
+import projectRoutes from "./projectRoutes.js";
 
 const router = Router();
 
+router.use("/auth", authRoutes);
+router.use("/projects", projectRoutes);
 router.get("/health", (req, res) => {
   res.json({ success: true, message: "API do Atentah funcionando!" });
 });

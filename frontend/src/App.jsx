@@ -8,27 +8,34 @@ import Projects from "./pages/Projects.jsx";
 import Register from "./pages/Register.jsx";
 import Routines from "./pages/Routines.jsx";
 import AppLayout from "./components/layout/AppLayout.jsx";
+import { GuestRoute, PrivateRoute } from "./components/layout/RouteGuards.jsx";
+import AuthProvider from "./contexts/AuthProvider.jsx";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<main className="p-8"><Login /></main>} />
-        <Route path="/cadastro" element={<main className="p-8"><Register /></main>} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<GuestRoute />}>
+            <Route path="/login" element={<main className="flex min-h-screen items-center justify-center p-4"><Login /></main>} />
+            <Route path="/cadastro" element={<main className="flex min-h-screen items-center justify-center p-4"><Register /></main>} />
+          </Route>
 
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/projetos" element={<Projects />} />
-          <Route path="/calendario" element={<Calendar />} />
-          <Route path="/rotinas" element={<Routines />} />
-          <Route path="/objetivos" element={<Objectives />} />
-          <Route path="/foco" element={<Focus />} />
-        </Route>
+          <Route element={<PrivateRoute />}>
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/projetos" element={<Projects />} />
+              <Route path="/calendario" element={<Calendar />} />
+              <Route path="/rotinas" element={<Routines />} />
+              <Route path="/objetivos" element={<Objectives />} />
+              <Route path="/foco" element={<Focus />} />
+            </Route>
+          </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
-
 export default App;
