@@ -1,0 +1,25 @@
+import Button from "../common/Button.jsx";
+import Card from "../common/Card.jsx";
+import { colors, icons } from "./projectOptions.js";
+
+export default function ProjectCard({ project, onEdit, onArchive, onDelete }) {
+  const { Icon } = icons[project.icon] || icons.folder;
+  const color = colors[project.color] || colors.sky;
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <span className={`w-fit rounded-lg p-2 ${color.style}`}>
+        <Icon size={20} />
+      </span>
+      <h2 className="text-xl break-words">{project.name}</h2>
+      <p className="flex-1 text-sm break-words text-muted">{project.description}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={onEdit}>Editar</Button>
+        <Button variant="secondary" onClick={onArchive}>
+          {project.isArchived ? "Restaurar" : "Arquivar"}
+        </Button>
+        <Button variant="secondary" onClick={onDelete}>Excluir</Button>
+      </div>
+    </Card>
+  );
+}
