@@ -1,0 +1,20 @@
+import { useState } from "react";
+import { Outlet } from "react-router";
+import Sidebar from "./sidebar.jsx";
+import Topbar from "./topbar.jsx";
+
+export default function AppLayout() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Topbar onMenuClick={() => setMenuOpen(!menuOpen)} />
+      <div className="flex flex-1 flex-col md:flex-row">
+        <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+        <main className="flex-1 p-6 md:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

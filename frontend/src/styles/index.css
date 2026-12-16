@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme static {
+  /* Cores principais */
+  --color-main: #F5F3EE;
+  --color-card: #FAF9F6;
+  --color-line: #E5E1D8;
+  --color-ink: #2C2A29;
+  --color-muted: #7A756E;
+
+  /* Fontes */
+  --font-heading: "Newsreader", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  /* Nível 1: indicadores */
+  --color-pink: #F47B9C;
+  --color-coral: #F2855E;
+  --color-amber: #F2AE49;
+  --color-yellow: #F7D560;
+  --color-leaf: #82D986;
+  --color-mint: #5CD6B9;
+  --color-sky: #6EB5F7;
+  --color-lavender: #B48CF2;
+  --color-olive: #A8C973;
+  --color-gray: #BDBDBD;
+
+  /* Nível 2: fundos claros */
+  --color-pink-light: #FDEBF0;
+  --color-coral-light: #FDECE6;
+  --color-amber-light: #FDF2E0;
+  --color-yellow-light: #FDF7DF;
+  --color-leaf-light: #E8F7E9;
+  --color-mint-light: #E2F6F1;
+  --color-sky-light: #E6F2FD;
+  --color-lavender-light: #F1EAFD;
+  --color-olive-light: #EFF4E4;
+  --color-gray-light: #EFEEEC;
+
+  /* Nível 3: textos */
+  --color-pink-dark: #8A3A50;
+  --color-coral-dark: #8F452C;
+  --color-amber-dark: #7F5715;
+  --color-yellow-dark: #6F5A0E;
+  --color-leaf-dark: #3D6B40;
+  --color-mint-dark: #23675A;
+  --color-sky-dark: #2B5A82;
+  --color-lavender-dark: #5E4585;
+  --color-olive-dark: #53672F;
+  --color-gray-dark: #55514D;
+}
+
+body {
+  background-color: var(--color-main);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+}
