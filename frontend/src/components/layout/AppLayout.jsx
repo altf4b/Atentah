@@ -7,7 +7,6 @@ import Topbar from "./Topbar.jsx";
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <FocusProvider>
       <div className="flex min-h-screen flex-col">
