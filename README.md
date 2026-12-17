@@ -33,7 +33,25 @@ O sistema permite organizar tarefas e projetos, visualizar compromissos em um ca
 - Autenticação de usuários (login e registro)
 - Interface em Dark Mode minimalista
 
-## Como executar localmente
+## 🛠️ Tecnologias Sugeridas / Utilizadas
+
+| Camada          | Escolha            |
+| --------------- | ------------------ |
+| Linguagem       | JavaScript         |
+| Frontend        | React + Vite       |
+| CSS             | Tailwind + CSS     |
+| Backend         | Node.js + Express  |
+| Banco           | MySQL              |
+| ORM             | Prisma             |
+| Autenticação    | JWT + bcryptjs     |
+| Validação       | Zod                |
+| API externa     | BrasilAPI          |
+| Calendário      | FullCalendar       |
+| Deploy          | Vercel + Render    |
+| Banco hospedado | TiDB Cloud Starter |
+| Versionamento   | Git + GitHub       |
+
+## 🚀 Como executar localmente
 Requisitos: Node.js, Git e MySQL.
 
 ```bash
