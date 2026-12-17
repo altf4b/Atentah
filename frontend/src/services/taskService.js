@@ -8,3 +8,4 @@ export const createTask = (data) => send("/tasks", "POST", data);
 export const updateTask = (id, data) => send(`/tasks/${id}`, "PUT", data);
 export const moveTask = (id, status) => send(`/tasks/${id}/status`, "PATCH", { status });
 export const deleteTask = (id) => send(`/tasks/${id}`, "DELETE");
+export const listAllTasks = () => apiFetch("/tasks");
