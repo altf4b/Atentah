@@ -9,6 +9,7 @@ import calendarRoutes from "./calendarRoutes.js";
 import eventRoutes from "./eventRoutes.js";
 import holidayRoutes from "./holidayRoutes.js";
 import routineRoutes from "./routineRoutes.js";
+import objectiveRoutes from "./objectiveRoutes.js";
 
 const router = Router();
 
@@ -21,6 +22,7 @@ router.use("/checklist", checklistRoutes);
 router.use("/calendar", calendarRoutes);
 router.use("/events", eventRoutes);
 router.use("/holidays", holidayRoutes);
+router.use("/objectives", objectiveRoutes);
 router.get("/health", (req, res) => {
   res.json({ success: true, message: "API do Atentah funcionando!" });
 });

@@ -18,6 +18,7 @@ model User {
   tags         Tag[]
   events       Event[]
   routines     Routine[]
+  objectives   Objective[]
 
   @@map("users")
 }
@@ -35,6 +36,7 @@ model Project {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tasks       Task[]
   events      Event[]
+  objectives  Objective[]
 
   @@index([userId])
   @@map("projects")
@@ -72,6 +74,7 @@ model Task {
   project        Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   checklistItems ChecklistItem[]
   tags           Tag[]
+  objectives     Objective[]
 
   @@index([userId, status])
   @@index([projectId])
@@ -157,6 +160,7 @@ model Routine {
   updatedAt   DateTime      @updatedAt @map("updated_at")
   user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   items       RoutineItem[]
+  
 
   @@index([userId])
   @@map("routines")
@@ -198,4 +202,59 @@ model RoutineLog {
 
   @@unique([routineItemId, date])
   @@map("routine_logs")
+}
+enum Horizon {
+  SHORT_TERM
+  MEDIUM_TERM
+  LONG_TERM
+}
+
+enum ProgressType {
+  NUMERIC
+  MILESTONES
+}
+
+model Objective {
+  id           Int                  @id @default(autoincrement())
+  userId       Int                  @map("user_id")
+  title        String               @db.VarChar(150)
+  description  String               @default("") @db.VarChar(2000)
+  horizon      Horizon
+  progressType ProgressType         @map("progress_type")
+  currentValue Float                @default(0) @map("current_value")
+  targetValue  Float?               @map("target_value")
+  deadline     DateTime?            @db.Date
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones   ObjectiveMilestone[]
+  updates      ObjectiveUpdate[]
+  projects     Project[]
+  tasks        Task[]
+
+  @@index([userId])
+  @@map("objectives")
+}
+
+model ObjectiveMilestone {
+  id          Int       @id @default(autoincrement())
+  objectiveId Int       @map("objective_id")
+  title       String    @db.VarChar(150)
+  deadline    DateTime? @db.Date
+  completed   Boolean   @default(false)
+  completedAt DateTime? @map("completed_at")
+  objective   Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+
+  @@map("objective_milestones")
+}
+
+model ObjectiveUpdate {
+  id          Int       @id @default(autoincrement())
+  objectiveId Int       @map("objective_id")
+  value       Float
+  note        String    @default("") @db.VarChar(500)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  objective   Objective @relation(fields: [objectiveId], references: [id], onDelete: Cascade)
+
+  @@map("objective_updates")
 }

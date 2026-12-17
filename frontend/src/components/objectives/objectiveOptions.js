@@ -1,0 +1,1 @@
+export const horizons = { SHORT_TERM: "Curto prazo", MEDIUM_TERM: "Médio prazo", LONG_TERM: "Longo prazo" };
