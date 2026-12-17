@@ -3,6 +3,7 @@ import Button from "../components/common/Button.jsx";
 import ProjectCard from "../components/projects/ProjectCard.jsx";
 import ProjectForm from "../components/projects/ProjectForm.jsx";
 import * as service from "../services/projectService.js";
+import { Link } from "react-router";
 
 export default function Projects() {
   const [projects, setProjects] = useState(null);
@@ -80,6 +81,7 @@ export default function Projects() {
           />
         ))}
       </div>
+      <Link to="/projetos/none" className="inline-block underline">Ver tarefas sem projeto</Link>
     </div>
   );
 }

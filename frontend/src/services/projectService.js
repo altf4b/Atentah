@@ -8,3 +8,4 @@ export const createProject = (data) => send("/projects", "POST", data);
 export const updateProject = (id, data) => send(`/projects/${id}`, "PUT", data);
 export const archiveProject = (id, isArchived) => send(`/projects/${id}/archive`, "PATCH", { isArchived });
 export const deleteProject = (id) => send(`/projects/${id}`, "DELETE");
+export const getProject = (id) => apiFetch(`/projects/${id}`);

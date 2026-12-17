@@ -5,6 +5,7 @@ import Focus from "./pages/Focus.jsx";
 import Login from "./pages/Login.jsx";
 import Objectives from "./pages/Objectives.jsx";
 import Projects from "./pages/Projects.jsx";
+import ProjectDetails from "./pages/ProjectDetails.jsx";
 import Register from "./pages/Register.jsx";
 import Routines from "./pages/Routines.jsx";
 import AppLayout from "./components/layout/AppLayout.jsx";
@@ -25,6 +26,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/projetos" element={<Projects />} />
+              <Route path="/projetos/:id" element={<ProjectDetails />} />
               <Route path="/calendario" element={<Calendar />} />
               <Route path="/rotinas" element={<Routines />} />
               <Route path="/objetivos" element={<Objectives />} />
