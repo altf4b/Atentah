@@ -8,6 +8,8 @@ import routes from "./routes/index.js";
 import { checkOrigin } from "./middleware/originMiddleware.js";
 
 const app = express();
+// O Render fica na frente da API (proxy)
+if (env.nodeEnv === "production") app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({ origin: env.frontendUrl, credentials: true }));
