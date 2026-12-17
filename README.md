@@ -32,3 +32,39 @@ O sistema permite organizar tarefas e projetos, visualizar compromissos em um ca
 - **Notificações do navegador** com som
 - Autenticação de usuários (login e registro)
 - Interface em Dark Mode minimalista
+
+## Como executar localmente
+Requisitos: Node.js, Git e MySQL.
+
+```bash
+git clone https://github.com/altf4b/Atentah.git
+cd Atentah
+```
+
+No MySQL, crie o banco:
+
+```sql
+CREATE DATABASE atentah CHARACTER SET utf8mb4;
+```
+
+### Backend
+Em `backend/`, copie `.env.example` para `.env` e preencha a senha do banco e o `JWT_SECRET`.
+
+```bash
+cd backend
+npm install
+npx prisma migrate deploy
+npx prisma generate
+npm run dev
+```
+
+### Frontend
+Em outro terminal, copie `frontend/.env.example` para `frontend/.env`.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Acesse http://localhost:5173.
