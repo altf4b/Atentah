@@ -21,6 +21,35 @@ async function getHolidays(start, end) {
     allDay: true,
   }));
 }
+async function getRoutines(userId, start, end) {
+  const items = await prisma.routineItem.findMany({
+    where: { routine: { userId, isActive: true } },
+    include: { days: true, routine: true },
+  });
+
+  return items.flatMap((item) => {
+    const created = day(new Date(item.createdAt.getTime() - 3 * 60 * 60 * 1000));
+    const entries = [];
+
+    for (let time = start.getTime(); time < end.getTime(); time += 86400000) {
+      const date = day(new Date(time));
+      const scheduled = item.days.some((d) => d.dayOfWeek === new Date(time).getUTCDay());
+      if (date < created || !scheduled) continue;
+
+      entries.push({
+        id: `routine-${item.id}-${date}`,
+        type: "routine",
+        title: item.title,
+        start: item.startTime ? `${date}T${item.startTime}:00-03:00` : date,
+        end: item.endTime ? `${date}T${item.endTime}:00-03:00` : undefined,
+        allDay: !item.startTime,
+        color: item.routine.color,
+        tagIds: [],
+      });
+    }
+    return entries;
+  });
+}
 
 export async function getEntries(userId, start, end) {
   const [events, tasks] = await Promise.all([
@@ -54,5 +83,9 @@ export async function getEntries(userId, start, end) {
     tagIds: task.tags.map((t) => t.id),
   }));
 
-  return [...eventEntries, ...deadlines, ...(await getHolidays(start, end))];
-}
+  return [
+    ...eventEntries,
+    ...deadlines,
+    ...(await getHolidays(start, end)),
+    ...(await getRoutines(userId, start, end)),
+  ];}

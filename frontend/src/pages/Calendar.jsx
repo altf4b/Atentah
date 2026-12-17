@@ -50,6 +50,7 @@ export default function Calendar() {
               event: [e.title, `var(--color-${e.color}-light)`, `var(--color-${e.color}-dark)`],
               deadline: [`Prazo: ${e.title}`, "var(--color-ink)", "var(--color-card)"],
               holiday: [`Feriado: ${e.title}`, "var(--color-leaf-light)", "var(--color-leaf-dark)"],
+              routine: [e.title, `var(--color-${e.color}-light)`, `var(--color-${e.color}-dark)`],
             };
             const [title, color, contrastColor] = styles[e.type];
             return { ...e, title, color, contrastColor, display: "block" };
@@ -73,6 +74,7 @@ export default function Calendar() {
   async function handleClick({ event }) {
     const { type, sourceId, projectId } = event.extendedProps;
     if (type === "holiday") return;
+    if (type === "routine") return navigate("/rotinas");
     if (type === "deadline") return navigate(`/projetos/${projectId ?? "none"}`);
     setError("");
     try {

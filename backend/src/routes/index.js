@@ -8,11 +8,13 @@ import tagRoutes from "./tagRoutes.js";
 import calendarRoutes from "./calendarRoutes.js";
 import eventRoutes from "./eventRoutes.js";
 import holidayRoutes from "./holidayRoutes.js";
+import routineRoutes from "./routineRoutes.js";
 
 const router = Router();
 
 router.use("/auth", authRoutes);
 router.use("/projects", projectRoutes);
+router.use("/routines", routineRoutes);
 router.use("/tags", tagRoutes);
 router.use("/tasks", taskRoutes);
 router.use("/checklist", checklistRoutes);

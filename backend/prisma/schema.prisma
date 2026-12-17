@@ -17,6 +17,7 @@ model User {
   tasks        Task[]
   tags         Tag[]
   events       Event[]
+  routines     Routine[]
 
   @@map("users")
 }
@@ -144,4 +145,57 @@ model Holiday {
 
   @@index([date])
   @@map("holidays")
+}
+model Routine {
+  id          Int           @id @default(autoincrement())
+  userId      Int           @map("user_id")
+  name        String        @db.VarChar(100)
+  description String        @default("") @db.VarChar(1000)
+  color       String        @default("sky") @db.VarChar(20)
+  isActive    Boolean       @default(true) @map("is_active")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       RoutineItem[]
+
+  @@index([userId])
+  @@map("routines")
+}
+
+model RoutineItem {
+  id        Int              @id @default(autoincrement())
+  routineId Int              @map("routine_id")
+  title     String           @db.VarChar(150)
+  type      String           @default("HABIT") @db.VarChar(20)
+  startTime String?          @map("start_time") @db.VarChar(5)
+  endTime   String?          @map("end_time") @db.VarChar(5)
+  frequency String           @default("WEEKLY") @db.VarChar(20)
+  createdAt DateTime         @default(now()) @map("created_at")
+  routine   Routine          @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  days      RoutineItemDay[]
+  logs      RoutineLog[]
+
+  @@map("routine_items")
+}
+
+model RoutineItemDay {
+  id            Int         @id @default(autoincrement())
+  routineItemId Int         @map("routine_item_id")
+  dayOfWeek     Int         @map("day_of_week")
+  item          RoutineItem @relation(fields: [routineItemId], references: [id], onDelete: Cascade)
+
+  @@unique([routineItemId, dayOfWeek])
+  @@map("routine_item_days")
+}
+
+model RoutineLog {
+  id            Int         @id @default(autoincrement())
+  routineItemId Int         @map("routine_item_id")
+  date          DateTime    @db.Date
+  completed     Boolean     @default(true)
+  completedAt   DateTime?   @map("completed_at")
+  item          RoutineItem @relation(fields: [routineItemId], references: [id], onDelete: Cascade)
+
+  @@unique([routineItemId, date])
+  @@map("routine_logs")
 }
