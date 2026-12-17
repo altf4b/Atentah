@@ -1,6 +1,6 @@
 import { CalendarDays, FolderKanban, House, Repeat, Target, Timer } from "lucide-react";
 import { NavLink } from "react-router";
-
+ 
 const links = [
   { to: "/", label: "Início", icon: House },
   { to: "/projetos", label: "Projetos", icon: FolderKanban },

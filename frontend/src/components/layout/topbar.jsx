@@ -1,7 +1,7 @@
 import { Bell, LogOut, Menu, Search, Settings, Timer } from "lucide-react";
 import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth.js";
-
+ 
 const iconStyle = "rounded-lg p-2 hover:bg-main disabled:opacity-40";
 
 export default function Topbar({ onMenuClick }) {

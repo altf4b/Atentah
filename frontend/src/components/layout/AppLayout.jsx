@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import FocusProvider from "../../contexts/FocusProvider.jsx";
 import FocusWidget from "../focus/FocusWidget.jsx";
-import Sidebar from "./Sidebar.jsx";
-import Topbar from "./Topbar.jsx";
+import Sidebar from "./sidebar.jsx";
+import Topbar from "./topbar.jsx";
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
