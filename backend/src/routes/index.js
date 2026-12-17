@@ -10,11 +10,13 @@ import eventRoutes from "./eventRoutes.js";
 import holidayRoutes from "./holidayRoutes.js";
 import routineRoutes from "./routineRoutes.js";
 import objectiveRoutes from "./objectiveRoutes.js";
+import dashboardRoutes from "./dashboardRoutes.js";
 
 const router = Router();
 
 router.use("/auth", authRoutes);
 router.use("/projects", projectRoutes);
+router.use("/dashboard", dashboardRoutes);
 router.use("/routines", routineRoutes);
 router.use("/tags", tagRoutes);
 router.use("/tasks", taskRoutes);
