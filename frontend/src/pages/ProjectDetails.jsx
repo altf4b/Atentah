@@ -93,6 +93,7 @@ export default function ProjectDetails() {
           onClose={() => { setEditing(null); setError(""); }}
           onSave={(values) =>
             run(() => editing.id ? taskService.updateTask(editing.id, values) : taskService.createTask(values))}
+          onChecklistChange={() => setVersion((v) => v + 1)}
           onDelete={() => window.confirm("Excluir esta tarefa?") && run(() => taskService.deleteTask(editing.id))}
         />
       )}

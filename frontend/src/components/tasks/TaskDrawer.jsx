@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import Button from "../common/Button.jsx";
 import Input from "../common/Input.jsx";
 import { priorities, statuses } from "./taskOptions.js";
+import Checklist from "./Checklist.jsx";
 
 const field = "mt-1 w-full rounded-lg border border-line bg-card px-3 py-2";
 
@@ -18,7 +19,7 @@ function Select({ label, name, value, options }) {
   );
 }
 
-export default function TaskDrawer({ task, projects, error, onSave, onDelete, onClose }) {
+export default function TaskDrawer({ task, projects, error, onSave, onDelete, onClose, onChecklistChange }) {
   const ref = useRef(null);
   useEffect(() => ref.current.showModal(), []);
 
@@ -59,6 +60,7 @@ export default function TaskDrawer({ task, projects, error, onSave, onDelete, on
           {task.id && <Button variant="secondary" onClick={onDelete}>Excluir</Button>}
         </div>
       </form>
+      {task.id && <Checklist task={task} onChange={onChecklistChange} />}
     </dialog>
   );
 }

@@ -21,6 +21,7 @@ export const list = (userId, projectId) =>
   prisma.task.findMany({
     where: { userId, projectId },
     orderBy: [{ orderIndex: "asc" }, { createdAt: "asc" }],
+    include: { checklistItems: { orderBy: { id: "asc" } } },
   });
 
 export async function getById(userId, id) {

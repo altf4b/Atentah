@@ -15,6 +15,11 @@ export default function TaskCard({ task, onOpen, onMove }) {
       <p className="text-xs text-muted">
         {priorities[task.priority]}
         {task.dueDate && ` · Prazo: ${formatDate(task.dueDate)}`}
+        {task.checklistItems?.length > 0 && (
+          <p className="text-xs text-muted">
+            Checklist: {task.checklistItems.filter((i) => i.completed).length}/{task.checklistItems.length}
+          </p>
+        )}
       </p>
       <select
         aria-label={`Status de ${task.title}`}
