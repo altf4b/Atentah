@@ -12,6 +12,7 @@ export const taskSchema = z
     projectId: z.number().int().positive().nullable().default(null),
     startDate: date,
     dueDate: date,
+    tagIds: z.array(z.number().int().positive()).max(20).default([]),
   })
   .refine((t) => !t.startDate || !t.dueDate || t.dueDate >= t.startDate, {
     message: "O prazo não pode ser antes do início.",

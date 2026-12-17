@@ -5,12 +5,14 @@ import TaskCard from "../components/tasks/TaskCard.jsx";
 import TaskDrawer from "../components/tasks/TaskDrawer.jsx";
 import { statuses } from "../components/tasks/taskOptions.js";
 import * as projectService from "../services/projectService.js";
+import * as tagService from "../services/tagService.js";
 import * as taskService from "../services/taskService.js";
 
 export default function ProjectDetails() {
-  const { id } = useParams(); // número ou "none"
+  const { id } = useParams();
   const [data, setData] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [tagFilter, setTagFilter] = useState("");
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
 
@@ -20,24 +22,26 @@ export default function ProjectDetails() {
       id === "none" ? { data: { name: "Tarefas sem projeto" } } : projectService.getProject(id),
       taskService.listTasks(id),
       projectService.listProjects(false),
+      tagService.listTags(),
     ])
-      .then(([project, tasks, projects]) => {
+      .then(([project, tasks, projects, tags]) => {
         if (ignore) return;
         const options = [...projects.data];
-        // mantém o projeto atual na lista mesmo se estiver arquivado
         if (project.data.id && !options.some((p) => p.id === project.data.id)) options.push(project.data);
-        setData({ project: project.data, tasks: tasks.data, projects: options });
+        setData({ project: project.data, tasks: tasks.data, projects: options, tags: tags.data });
       })
       .catch((err) => !ignore && setError(err.message));
     return () => { ignore = true; };
   }, [id, version]);
+
+  const reload = () => setVersion((v) => v + 1);
 
   async function run(action) {
     setError("");
     try {
       await action();
       setEditing(null);
-      setVersion((v) => v + 1);
+      reload();
     } catch (err) {
       setError(err.message);
     }
@@ -45,7 +49,9 @@ export default function ProjectDetails() {
 
   if (!data) return <p>{error || "Carregando..."}</p>;
 
-  const newTask = { projectId: data.project.id ?? null };
+  // ignora o filtro se a tag escolhida foi excluída
+  const filter = data.tags.some((t) => t.id === Number(tagFilter)) ? Number(tagFilter) : null;
+  const visible = data.tasks.filter((t) => !filter || t.tags.some((tag) => tag.id === filter));
 
   return (
     <div className="space-y-6">
@@ -54,7 +60,14 @@ export default function ProjectDetails() {
           <h1 className="text-3xl">{data.project.name}</h1>
           <p className="text-muted">{data.project.description}</p>
         </div>
-        <Button onClick={() => setEditing(newTask)}>Nova tarefa</Button>
+        <div className="flex gap-2">
+          <select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)}
+            aria-label="Filtrar por tag" className="rounded-lg border border-line bg-card px-2 text-sm">
+            <option value="">Todas as tags</option>
+            {data.tags.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
+          </select>
+          <Button onClick={() => setEditing({ projectId: data.project.id ?? null })}>Nova tarefa</Button>
+        </div>
       </div>
 
       {error && !editing && <p role="alert" className="text-coral-dark">{error}</p>}
@@ -73,7 +86,7 @@ export default function ProjectDetails() {
             className="min-h-40 space-y-3 rounded-xl border border-line p-3"
           >
             <h2 className="text-lg">{label}</h2>
-            {data.tasks.filter((t) => t.status === status).map((task) => (
+            {visible.filter((t) => t.status === status).map((task) => (
               <TaskCard
                 key={task.id}
                 task={task}
@@ -89,11 +102,12 @@ export default function ProjectDetails() {
         <TaskDrawer
           task={editing}
           projects={data.projects}
+          tags={data.tags}
           error={error}
+          onReload={reload}
           onClose={() => { setEditing(null); setError(""); }}
           onSave={(values) =>
             run(() => editing.id ? taskService.updateTask(editing.id, values) : taskService.createTask(values))}
-          onChecklistChange={() => setVersion((v) => v + 1)}
           onDelete={() => window.confirm("Excluir esta tarefa?") && run(() => taskService.deleteTask(editing.id))}
         />
       )}

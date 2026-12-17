@@ -4,11 +4,13 @@ import authRoutes from "./authRoutes.js";
 import projectRoutes from "./projectRoutes.js";
 import taskRoutes from "./taskRoutes.js";
 import checklistRoutes from "./checklistRoutes.js";
+import tagRoutes from "./tagRoutes.js";
 
 const router = Router();
 
 router.use("/auth", authRoutes);
 router.use("/projects", projectRoutes);
+router.use("/tags", tagRoutes);
 router.use("/tasks", taskRoutes);
 router.use("/checklist", checklistRoutes);
 router.get("/health", (req, res) => {
