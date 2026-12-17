@@ -1,11 +1,23 @@
 import { prisma } from "../config/database.js";
 import { HttpError } from "../utils/httpError.js";
-
-export const list = (userId, isArchived) =>
-  prisma.project.findMany({ where: { userId, isArchived }, orderBy: { createdAt: "desc" } });
 // Todas as consultas filtram por userId, para ninguém acessar projetos alheios.
+export async function list(userId, isArchived) {
+  const projects = await prisma.project.findMany({
+    where: { userId, isArchived },
+    orderBy: { createdAt: "desc" },
+    include: { tasks: { select: { status: true } } },
+  });
+
+  return projects.map(({ tasks, ...project }) => ({
+    ...project,
+    taskCount: tasks.length,
+    doneCount: tasks.filter((t) => t.status === "DONE").length,
+  }));
+}
 export async function getById(userId, id) {
-  const project = Number.isSafeInteger(id) && (await prisma.project.findFirst({ where: { id, userId } }));
+  const project =
+    Number.isSafeInteger(id) &&
+    (await prisma.project.findFirst({ where: { id, userId } }));
   if (!project) throw new HttpError(404, "Projeto não encontrado.");
   return project;
 }

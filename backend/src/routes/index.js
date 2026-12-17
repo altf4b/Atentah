@@ -5,6 +5,8 @@ import projectRoutes from "./projectRoutes.js";
 import taskRoutes from "./taskRoutes.js";
 import checklistRoutes from "./checklistRoutes.js";
 import tagRoutes from "./tagRoutes.js";
+import calendarRoutes from "./calendarRoutes.js";
+import eventRoutes from "./eventRoutes.js";
 
 const router = Router();
 
@@ -13,6 +15,8 @@ router.use("/projects", projectRoutes);
 router.use("/tags", tagRoutes);
 router.use("/tasks", taskRoutes);
 router.use("/checklist", checklistRoutes);
+router.use("/calendar", calendarRoutes);
+router.use("/events", eventRoutes);
 router.get("/health", (req, res) => {
   res.json({ success: true, message: "API do Atentah funcionando!" });
 });
